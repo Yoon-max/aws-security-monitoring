@@ -153,11 +153,11 @@ The following screenshots document the implementation and configuration of the p
 
 ### CloudWatch – Infrastructure Monitoring
 
-![CloudWatch Alarm Configuration](docs/images/cloudwatch-alarm.png)
+![CloudWatch Alarm Configuration](docs/images/Alarm-Configurations.png)
 
-![EC2 StatusCheckFailed Metric](screenshots/cloudwatch-metric.png)
+![EC2 StatusCheckFailed Metric](screenshots/cloudwatch-status-check-alarm.png)
 
-![CloudWatch Monitoring Dashboard](screenshots/cloudwatch-dashboard.png)
+![CloudWatch Monitoring Dashboard](screenshots/cloudwatch-dashboard-metric.png)
 
 *Replace the example image paths with the actual locations and filenames in your repository.*
 
