@@ -38,7 +38,7 @@ The security and monitoring layer was added around this existing infrastructure.
 
 **Architecture Diagram**
 
-![AWS Secure Infrastructure Architecture](architecture/aws-secure-infrastructure.png)
+![AWS Secure Infrastructure Architecture](aws-secure-infrastructure/architecture/aws-secure-infrastructure.png)
 
 ---
 
@@ -131,35 +131,33 @@ The following screenshots document the implementation and configuration of the p
 
 ### IAM – Identity and Access Management
 
-![IAM Groups and Users](docs/images/iam-groups-users.png)
+![IAM Groups and Users](aws-secure-infrastructure/screenshots/iam-groups-users.png)
 
-![IAM Permissions](docs/images/iam-permissions.png)
+![IAM Permissions](aws-secure-infrastructure/screenshots/iam-permissions.png)
 
 ### CloudTrail – Auditing
 
 ![CloudTrail Trail](docs/images/cloudtrail-trail.png)
 
-![CloudTrail Event History](docs/images/cloudtrail-logs.png)
+![CloudTrail Event History](aws-secure-infrastructure/screenshots/cloudtrail-logs.png)
 
 ### AWS Config – Compliance
 
-![AWS Config Rule](docs/images/config-rule.png)
+![AWS Config Rule](aws-secure-infrastructure/screenshots/config-rule.png)
 
-![SSH Compliance Evaluation](docs/images/config-compliance.png)
+![SSH Compliance Evaluation](aws-secure-infrastructure/screenshots/config-compliance.png)
 
 ### S3 – Data Protection
 
-![S3 Encryption Configuration](docs/images/s3-sse-kms.png)
+![S3 Encryption Configuration](aws-secure-infrastructure/screenshots/s3-encryption.png)
 
 ### CloudWatch – Infrastructure Monitoring
 
 ![CloudWatch Alarm Configuration](docs/images/Alarm-Configurations.png)
 
-![EC2 StatusCheckFailed Metric](screenshots/cloudwatch-status-check-alarm.png)
+![EC2 StatusCheckFailed Metric](docs/images/cloudwatch-status-check-alarm.png)
 
-![CloudWatch Monitoring Dashboard](screenshots/cloudwatch-dashboard-metric.png)
-
-*Replace the example image paths with the actual locations and filenames in your repository.*
+![CloudWatch Monitoring Dashboard](docs/images/cloudwatch-dashboard-metric.png)
 
 ---
 
