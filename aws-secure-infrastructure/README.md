@@ -14,7 +14,7 @@ The diagram shows a VPC with public and private subnets, EC2 instances, an Inter
 |---|---|---|
 | Identity and access | IAM users and separate Admins, Developers, and Auditors groups with distinct policies | Implemented |
 | Audit logging | Multi-region CloudTrail trail named `Project-audit-logs` | Trail is shown logging |
-| Configuration compliance | AWS Config managed rule `INCOMING_SSH_DISABLED`, named `restricted-ssh` | Implemented; evaluation snapshots differ |
+| Configuration compliance | AWS Config rule `restricted-ssh` for detecting unrestricted SSH exposure | Implemented; evaluation snapshots differ |
 | Data protection | S3 default encryption with SSE-KMS and S3 Bucket Key enabled | Implemented |
 | Infrastructure monitoring | CloudWatch `StatusCheckFailed` metric, alarm, and reported dashboard | Implemented; captured alarm state is `OK` |
 | Threat detection | GuardDuty | Planned; not deployed |
@@ -39,7 +39,7 @@ The trail screenshot shows its name, home region, and multi-region setting. The 
 
 ### AWS Config
 
-The rule checks for security groups that allow unrestricted incoming SSH. One captured evaluation summary reports one noncompliant resource and four compliant resources; the report also contains a different resource-level compliance snapshot.
+The rule details describe a control to disallow Internet SSH and show alias `AWS-GR_RESTRICTED_SSH`. The report's configuration screenshot also names `INCOMING_SSH_DISABLED`; verify the live rule because the captured identifiers differ. One evaluation summary reports one noncompliant resource and four compliant resources, while another screenshot shows a different resource-level compliance snapshot.
 
 ![AWS Config restricted-ssh rule](screenshots/config-rule.png)
 
@@ -47,11 +47,9 @@ The rule checks for security groups that allow unrestricted incoming SSH. One ca
 
 ### S3 encryption and access
 
-The screenshots show default SSE-KMS encryption with S3 Bucket Key enabled and an identity-based denial of `s3:GetObject`. Account, key, and request identifiers are redacted.
+The screenshot shows default SSE-KMS encryption with S3 Bucket Key enabled. The source report also records an identity-based denial of `s3:GetObject`. Account and key identifiers are redacted.
 
 ![S3 default encryption and Bucket Key setting](screenshots/s3-encryption.png)
-
-![S3 GetObject access denied](screenshots/s3-access-denied.png)
 
 ### CloudWatch
 
