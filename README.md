@@ -149,7 +149,7 @@ The following screenshots document the implementation and configuration of the p
 
 ### S3 – Data Protection
 
-![S3 Encryption Configuration](docs/images/s3-encryption.png)
+![S3 Encryption Configuration](docs/images/s3-sse-kms.png)
 
 ### CloudWatch – Infrastructure Monitoring
 
