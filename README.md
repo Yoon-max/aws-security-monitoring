@@ -2,7 +2,9 @@
 
 This project documents security controls added to an existing AWS environment. It focuses on identity and access management, audit logging, configuration compliance, S3 encryption, and EC2 monitoring. The screenshots are point-in-time evidence from the project report; they are not a live view of AWS.
 
-> **Repository scope:** This repository contains this README and sanitized evidence images. It does not contain infrastructure-as-code or deployment scripts.
+The curated project package, architecture diagram, screenshots, and sanitized report are available in [`aws-secure-infrastructure/`](aws-secure-infrastructure/README.md).
+
+> **Repository scope:** This repository contains documentation, screenshots, a conceptual architecture diagram, and a sanitized report. It does not contain infrastructure-as-code or deployment scripts.
 
 ## Environment and architecture
 
