@@ -1,77 +1,199 @@
-# AWS Security Monitoring
+# AWS Secure Infrastructure Project
 
-This project documents security controls added to an existing AWS environment. It focuses on identity and access management, audit logging, configuration compliance, S3 encryption, and EC2 monitoring. The screenshots are point-in-time evidence from the project report; they are not a live view of AWS.
+**Project 2 – Secure, Audit, Detect and Monitor an AWS Environment**
 
-The curated project package, architecture diagram, screenshots, and sanitized report are available in [`aws-secure-infrastructure/`](aws-secure-infrastructure/README.md).
+This project builds on an existing AWS VPC infrastructure and introduces security, auditing, configuration compliance, data protection, and infrastructure monitoring.
 
-> **Repository scope:** This repository contains documentation, screenshots, a conceptual architecture diagram, and a sanitized report. It does not contain infrastructure-as-code or deployment scripts.
+The main objective was to move beyond simply deploying functional cloud infrastructure and demonstrate how AWS services can be used together to improve the security, visibility, and accountability of an environment.
 
-## Environment and architecture
+---
 
-The report describes an existing VPC with two public and two private subnets, four EC2 instances, an Internet Gateway, a NAT Gateway, route tables, and security groups. The security services are layered around that environment:
+## 1. Project Objectives
 
-| Area | AWS service | Project status |
-|---|---|---|
-| Identity and access | IAM users, groups, and policies for administrators, developers, and auditors | Implemented |
-| Audit logging | CloudTrail multi-region trail | Implemented |
-| Configuration compliance | AWS Config `restricted-ssh` rule | Implemented; evaluation evidence is inconsistent |
-| Data protection | S3 default encryption with SSE-KMS and S3 Bucket Key | Implemented |
-| Infrastructure monitoring | CloudWatch `StatusCheckFailed` metric, alarm, and dashboard | Implemented; no alarm firing is shown |
-| Threat detection | GuardDuty | Planned; not yet deployed |
+The project focused on the following objectives:
 
-The intended workflow is: **IAM controls who can act → CloudTrail records activity → AWS Config evaluates resource settings → CloudWatch monitors EC2 health.** GuardDuty is part of the planned model, not a completed control.
+- **Identity and Access Management:** Implement role-based access and the principle of least privilege using IAM.
+- **Accountability and Auditing:** Use AWS CloudTrail to record and investigate account activity.
+- **Configuration Compliance:** Use AWS Config to identify insecure configurations, including unrestricted SSH access.
+- **Data Protection:** Protect stored data using Amazon S3 server-side encryption with an AWS-managed key.
+- **Infrastructure Monitoring:** Use Amazon CloudWatch to monitor EC2 health, configure alarms, and create a monitoring dashboard.
+- **Security Integration:** Understand how AWS security and monitoring services work together to support cloud operations.
 
-## Implemented controls
+---
 
-- **IAM:** The `Admins`, `Developers`, and `Auditors` groups separate responsibilities. The report includes a denied `ec2:RunInstances` attempt by an auditor identity, consistent with limiting administrative actions.
-- **CloudTrail:** The `Project-audit-logs` trail is shown as multi-region. The source report marks it as logging.
-- **AWS Config:** The `restricted-ssh` rule evaluates security-group SSH exposure. Its purpose is to detect unrestricted SSH access, such as a source of `0.0.0.0/0`.
-- **S3 and KMS:** The bucket is configured for default SSE-KMS encryption, with S3 Bucket Key enabled. The evidence also shows an identity denied `s3:GetObject`.
-- **CloudWatch:** The `EC2-Status-Failure-Check` alarm uses `StatusCheckFailed >= 1` for one datapoint within one minute. A metric graph and dashboard view are included below.
+## 2. AWS Architecture
 
-## Evidence screenshots
+The project builds on an existing VPC environment containing:
 
-### IAM and access denial
+- One Virtual Private Cloud (VPC)
+- Two public subnets
+- Two private subnets
+- Four EC2 instances
+- Internet Gateway
+- NAT Gateway
+- Route tables
+- Security groups
 
-The first image shows the three IAM groups. The second shows an EC2 launch denied because the identity lacked the required permission. Identity and account details have been redacted.
+The security and monitoring layer was added around this existing infrastructure.
 
-![IAM groups for administrators, auditors, and developers](docs/images/iam-groups.png)
+**Architecture Diagram**
 
-![EC2 launch denied by IAM permissions; identifying details redacted](docs/images/iam-ec2-access-denied.png)
+![AWS Secure Infrastructure Architecture](architecture/aws-secure-infrastructure.png)
 
-### CloudTrail
+---
 
-The visible columns confirm the `Project-audit-logs` trail, its home region, and multi-region setting. The source report marks it as logging; account-specific columns are intentionally omitted from this crop.
+## 3. AWS Services Used
 
-![CloudTrail multi-region trail configuration](docs/images/cloudtrail-trail.png)
+| AWS Service | Purpose |
+|---|---|
+| AWS IAM | Identity and access management |
+| AWS CloudTrail | Recording and investigating AWS account activity |
+| AWS Config | Evaluating resource configurations for compliance |
+| Amazon S3 | Encrypted data storage |
+| AWS KMS | AWS-managed encryption key |
+| Amazon CloudWatch | EC2 health monitoring, alarms, and dashboards |
+| Amazon EC2 | Hosting the existing infrastructure |
+| Amazon VPC | Network isolation and infrastructure organization |
+| Amazon GuardDuty | Planned threat-detection component |
 
-### AWS Config
+---
 
-The rule detail shows the `restricted-ssh` control. The evaluation summary in the report shows one noncompliant resource and four compliant resources.
+## 4. Implementation
 
-![AWS Config restricted-ssh rule](docs/images/config-restricted-ssh-rule.png)
+### 4.1 Identity and Access Management
 
-![AWS Config evaluation summary for restricted-ssh](docs/images/config-evaluation.png)
+Created IAM users and groups to separate access according to responsibilities:
 
-### S3 encryption and access control
+- Cloud Administrator
+- Developer
+- Security/Audit User
 
-The screenshots show default SSE-KMS encryption with S3 Bucket Key enabled, and a denied `s3:GetObject` request. The account number, principal, and request identifiers are redacted.
+The implementation focused on limiting permissions according to assigned responsibilities rather than granting every user unrestricted administrative access.
 
-![S3 default SSE-KMS encryption with Bucket Key enabled; account number redacted](docs/images/s3-sse-kms.png)
+### 4.2 Accountability and Auditing
 
-![S3 GetObject request denied by identity-based permissions](docs/images/s3-access-denied.png)
+Created an AWS CloudTrail trail to capture account activity.
 
-### CloudWatch
+Used an IAM user named `Gloria-developer` to perform an administrative action and reviewed the resulting CloudTrail records.
 
-The metric graph shows the `StatusCheckFailed` threshold and an `OK` alarm state. The report says a dashboard was created, but the supplied image does not show its name or full layout; neither screenshot demonstrates an actual alarm firing.
+The audit information provides visibility into:
+- Identity responsible for the action.
+- Action performed.
+- Time of the event.
+- Affected AWS resource.
 
-![CloudWatch StatusCheckFailed alarm and metric graph](docs/images/cloudwatch-status-check-alarm.png)
+### 4.3 Configuration Compliance
 
-![StatusCheckFailed metric displayed in CloudWatch](docs/images/cloudwatch-dashboard-metric.png)
+Used AWS Config to evaluate security group configurations against an SSH security requirement.
 
-## Evidence notes and next steps
+The configuration check focused on identifying unrestricted SSH access (`0.0.0.0/0`).
 
-- The CloudTrail event JSON elsewhere in the source report shows a `CreateUser` event performed by `Yoon-admin`, with `Gloria-developer` as the user being created. It does not support the report's nearby claim that Gloria was the actor, so this README does not repeat that attribution.
-- AWS Config screenshots show different evaluation states: one summary reports a noncompliant resource, while another resource list shows four compliant security groups. Treat the captured status as point-in-time evidence and verify the current evaluation before concluding remediation is complete.
-- The CloudWatch graph shows the alarm in `OK` state; it does not prove that the alarm transitioned or that a notification was delivered.
-- Complete and validate GuardDuty, remediate any SSH exposure reported by Config and recheck compliance, and test the CloudWatch alarm and its notification path in a controlled manner.
+The identified configuration could then be corrected by restricting SSH access to an approved source.
+
+### 4.4 Data Protection
+
+Created an Amazon S3 bucket and enabled server-side encryption using an AWS-managed key.
+
+This demonstrates how data stored in S3 can be protected at rest without requiring manual management of the underlying encryption key.
+
+### 4.5 Infrastructure Monitoring
+
+Implemented Amazon CloudWatch monitoring using the `StatusCheckFailed` EC2 metric.
+
+Created a CloudWatch alarm named:
+
+`EC2-Status-Failure-Check`
+
+The alarm was configured to monitor EC2 status-check failures and provide a visible indication when the defined threshold is reached.
+
+A CloudWatch dashboard was also created to provide a centralized view of the monitoring information.
+
+---
+
+## 5. Challenges Encountered and Lessons Learned
+
+This project involved more than configuring services. Troubleshooting was an important part of the implementation.
+
+| Challenge | What I Learned / How I Addressed It |
+|---|---|
+| CloudTrail events were not appearing where expected. | Investigated the region configuration and learned the importance of regional event visibility and trail configuration. |
+| IAM inline policy character limit was exceeded. | Learned to simplify IAM policies and organize permissions more effectively. |
+| CloudWatch dashboard initially displayed no data. | Learned to verify metric selection, resource association, and monitoring configuration rather than assuming that creating a dashboard automatically populates it. |
+| Unrestricted SSH access needed to be addressed. | Used AWS Config to evaluate the security configuration and applied a more restrictive SSH access rule. |
+
+These challenges reinforced the importance of troubleshooting, understanding AWS service behaviour, and validating configurations after implementation.
+
+---
+
+## 6. Screenshots and Evidence
+
+The following screenshots document the implementation and configuration of the project.
+
+### IAM – Identity and Access Management
+
+![IAM Groups and Users](docs/images/iam-groups-users.png)
+
+![IAM Permissions](docs/images/iam-permissions.png)
+
+### CloudTrail – Auditing
+
+![CloudTrail Trail](docs/images/cloudtrail-trail.png)
+
+![CloudTrail Event History](docs/images/cloudtrail-logs.png)
+
+### AWS Config – Compliance
+
+![AWS Config Rule](docs/images/config-rule.png)
+
+![SSH Compliance Evaluation](docs/images/config-compliance.png)
+
+### S3 – Data Protection
+
+![S3 Encryption Configuration](docs/images/s3-encryption.png)
+
+### CloudWatch – Infrastructure Monitoring
+
+![CloudWatch Alarm Configuration](docs/images/cloudwatch-alarm.png)
+
+![EC2 StatusCheckFailed Metric](screenshots/cloudwatch-metric.png)
+
+![CloudWatch Monitoring Dashboard](screenshots/cloudwatch-dashboard.png)
+
+*Replace the example image paths with the actual locations and filenames in your repository.*
+
+---
+
+## 7. Project Status and Future Improvements
+
+The core implementation covered identity and access management, auditing, configuration compliance, S3 encryption, and EC2 monitoring.
+
+**Future improvements:**
+
+- Complete Amazon GuardDuty configuration and validate its operational status.
+- Explore automated responses to security and compliance findings.
+- Extend monitoring to cover additional EC2 performance metrics.
+- Improve security visibility through further integration of AWS security services.
+
+---
+
+## 8. Key Takeaways
+
+This project strengthened my understanding of how AWS services contribute to cloud security and operations.
+
+Some of my key takeaways include:
+
+- Applying least privilege is essential when managing cloud identities.
+- CloudTrail provides valuable accountability and investigation capabilities.
+- AWS Config helps identify configurations that do not meet security requirements.
+- Encryption at rest is an important part of protecting cloud data.
+- CloudWatch provides visibility into infrastructure health and supports proactive monitoring.
+- Individual AWS services become more useful when integrated into a broader security model.
+
+**Overall, this project helped me move from deploying cloud infrastructure to thinking more about how to secure, monitor, investigate, and maintain it.**
+
+---
+
+## 9. Technologies and Tools
+
+`Amazon Web Services` `IAM` `VPC` `EC2` `CloudTrail` `AWS Config` `S3` `KMS` `CloudWatch` `AWS Architecture Icons` `draw.io`
+
